@@ -25,6 +25,7 @@ if __name__ == "__main__":
     toggle_saliency = True
     toggle_time_info = True
     frame_timestamp = 0
+    cap_fps = 0
 
     # parse command line arguments for camera ID or video file
 
@@ -117,21 +118,24 @@ if __name__ == "__main__":
 
             if (cap.isOpened):
                 ret, frame = cap.read()
-                timestamp_latest = cap.get(cv2.CAP_PROP_POS_MSEC)
-
-                # check the timestamp of the frame (and skip if not new)
-
-                if (timestamp_latest == frame_timestamp):
-                    continue  # skip identical frames
-                else:
-                    cap_fps = 1000 / (timestamp_latest - frame_timestamp)
-                    frame_timestamp = timestamp_latest
 
                 # when we reach the end of the video (file) exit cleanly
 
                 if (ret == 0):
                     keep_processing = False
                     continue
+
+                # check the timestamp of the frame (and skip if not new, when
+                # using a camera, as some video files have no timestamps)
+
+                timestamp_latest = cap.get(cv2.CAP_PROP_POS_MSEC)
+
+                if (timestamp_latest == frame_timestamp):
+                    if not (args.video_file):
+                        continue  # skip identical frames
+                else:
+                    cap_fps = 1000 / (timestamp_latest - frame_timestamp)
+                    frame_timestamp = timestamp_latest
 
                 # rescale if specified
 
